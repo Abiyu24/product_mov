@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View -->
+    <record id="view_order_type_list" model="ir.ui.view">
+        <field name="name">order.type.list</field>
+        <field name="model">order.type</field>
+        <field name="arch" type="xml">
+            <list string="Order Types">
+                <field name="name" string="Order Type"/>
+                <field name="code" string="Code"/>
+                <!--field name="customer_order_id" string="Related Order" optional="hide"/-->
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_order_type_form" model="ir.ui.view">
+        <field name="name">order.type.form</field>
+        <field name="model">order.type</field>
+        <field name="arch" type="xml">
+            <form string="Order Type">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Enter order type..."/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name" string="Order Type"/>
+                            <field name="code" string="Code"/>
+                        </group>
+                        <group>
+                            <!--field name="customer_order_id" string="Related Order"/-->
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action to open the Order Types -->
+    <record id="action_order_type" model="ir.actions.act_window">
+        <field name="name">Order Types</field>
+        <field name="res_model">order.type</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Order Type
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu Item -->
+    <!--menuitem id="menu_order_type_root" name="Order Types" sequence="10"/-->
+    <menuitem id="menu_order_type" name="Order Types"
+              parent="stock.menu_stock_config_settings"
+              action="action_order_type"  sequence="19"/>
+</odoo>

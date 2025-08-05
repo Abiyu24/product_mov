@@ -1,0 +1,115 @@
+<odoo>
+    <!-- Report Action -->
+    <record id="action_report_product_movement" model="ir.actions.report">
+        <field name="name">Product Movement Report</field>
+        <field name="model">product.movement.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">product_movement_report.report_product_movement</field>
+        <field name="report_file">product_movement_report.report_product_movement</field>
+        <field name="binding_model_id" ref="model_product_movement_report"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Product_Movement_Report_%s' % (datetime.now().strftime('%Y-%m-%d'))</field>
+        <field name="multi">True</field>  <!-- This allows printing multiple records -->
+    </record>
+    <!-- Report Template -->
+    <template id="report_product_movement">
+        <t t-call="web.html_container">
+            <t t-call="web.internal_layout">
+                <div class="page">
+                    <h2>Product Movement Report</h2>
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Product Code</th>
+                                <th>Product id</th>
+                                <th>Unit Price</th>
+                                <th>Movement Status</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="docs" t-as="o">
+                                <td>
+                                    <span t-esc="o.default_code"/>
+                                </td>
+                                <td>
+                                    <span t-esc="o.product_id."/>
+                                </td>
+                                <td>
+                                    <span t-esc="o.unit_price"/>
+                                </td>
+                                <td>
+                                    <span t-esc="o.movement_status"
+                                          t-att-class="'text-' + ('success' if o.movement_status == 'fast' else 'warning' if o.movement_status == 'moderate' else 'danger' if o.movement_status == 'slow' else 'muted')"/>
+                                </td>
+                                <td>
+                                    <span t-esc="o.status_description"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+
+    <record id="view_product_movement_report_list" model="ir.ui.view">
+        <field name="name">product.movement.report.list</field>
+        <field name="model">product.movement.report</field>
+        <field name="arch" type="xml">
+            <!--list colors="green:movement_status == 'fast';yellow:movement_status=='moderate';red:movement_status=='slow';black:movement_status=='new'"-->
+            <list>
+                <field name="default_code"/>
+                <field name="product_id"/>
+                <field name="unit_price"/>
+                <!--field name="movement_status"/-->
+                <field name="status_description"/>
+                <field name="movement_status"
+                       decoration-success="movement_status == 'fast'"
+                       decoration-warning="movement_status == 'moderate'"
+                       decoration-danger="movement_status == 'slow'"
+                       decoration-muted="movement_status == 'new'"/>
+                <!--button name="%(action_report_product_movement)d"
+                        string="Print All PDF"
+                        type="action"
+                        class="oe_highlight"/-->
+            </list>
+        </field>
+    </record>
+
+    <record id="view_product_movement_report_search" model="ir.ui.view">
+        <field name="name">product.movement.report.search</field>
+        <field name="model">product.movement.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="default_code" string="Product ID"/>
+                <field name="product_id" string="Product Name"/>
+                <filter name="fast_moving" string="Fast-Moving" domain="[('movement_status','=','fast')]"/>
+                <filter name="moderate_moving" string="Moderate-Moving" domain="[('movement_status','=','moderate')]"/>
+                <filter name="slow_moving" string="Slow-Moving" domain="[('movement_status','=','slow')]"/>
+                <filter name="new_items" string="New Items" domain="[('movement_status','=','new')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_status" string="Movement Status" context="{'group_by':'movement_status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_product_movement_report" model="ir.actions.act_window">
+        <field name="name">Product Movement Status Report</field>
+        <field name="res_model">product.movement.report</field>
+        <field name="view_mode">list,search</field>
+        <field name="view_id" ref="view_product_movement_report_list"/>
+        <field name="search_view_id" ref="view_product_movement_report_search"/>
+        <field name="context">{'search_default_group_by_status':1}</field>
+    </record>
+
+    <!--menuitem id="menu_inventory_reporting" name="Inventory Reporting" parent="stock.menu_stock_root"/>
+    <menuitem id="menu_product_movement_report" name="Movement Status Report" parent="menu_inventory_reporting"/-->
+    <menuitem id="menu_product_movement_report_action" name="Movement Status" parent="stock.menu_warehouse_report"
+              action="action_product_movement_report"/>
+
+
+</odoo>
+

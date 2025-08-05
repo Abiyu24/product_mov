@@ -1,0 +1,47 @@
+<odoo>
+    <!-- Report Action -->
+    <record id="action_report_product_movement" model="ir.actions.report">
+        <field name="name">Product Movement Report</field>
+        <field name="model">product.movement.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">product_movement_report.report_product_movement</field>
+        <field name="report_file">product_movement_report.report_product_movement</field>
+        <field name="binding_model_id" ref="model_product_movement_report"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Product_Movement_Report_%s' % (object.name or '')</field>
+    </record>
+
+    <!-- Report Template -->
+    <template id="report_product_movement">
+        <t t-call="web.html_container">
+            <t t-call="web.internal_layout">
+                <div class="page">
+                    <h2>Product Movement Report</h2>
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Product Code</th>
+                                <th>Product Name</th>
+                                <th>Unit Price</th>
+                                <th>Movement Status</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="docs" t-as="o">
+                                <td><span t-esc="o.default_code"/></td>
+                                <td><span t-esc="o.product_id.display_name"/></td>
+                                <td><span t-esc="o.unit_price"/></td>
+                                <td>
+                                    <span t-esc="o.movement_status"
+                                          t-att-class="'text-' + ('success' if o.movement_status == 'fast' else 'warning' if o.movement_status == 'moderate' else 'danger' if o.movement_status == 'slow' else 'muted')"/>
+                                </td>
+                                <td><span t-esc="o.status_description"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>
